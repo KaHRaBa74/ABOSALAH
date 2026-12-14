@@ -1,37 +1,164 @@
-# ABO SALAH COMMERCE — ERP completion plan
+# ABO SALAH COMMERCE — Full ERP scope and staged activation plan
+
+## Product objective
+Deliver one integrated Arabic-first ERP for web and the existing Android WebView wrapper. Supabase is the single source of truth. Excel is an import/export and backup format, not a second live database. Preserve current users, customer records, staff records, invoices, attachments and audit history.
+
+## Delivery boundary agreed with the owner
+**The complete operational, financial, accounting, reporting and integration system is to be built now. Physical stocktaking and bulk entry of the actual warehouse catalogue/opening quantities are deferred to a later stage.**
+
+Before stocktake, the application must run in **Pre-stocktake mode**:
+- Sales, purchases, returns, customer/supplier accounts, payments, treasury, expenses, payroll, attendance, reporting, document printing and integrations remain usable.
+- Product catalogue, warehouse/location structure, units, roll/length attributes, stock movement ledger, purchase/sale/return stock posting, stocktake workflow and opening-balance import are designed and implemented.
+- Inventory quantities and valuation are explicitly marked **not initialized / not verified** until the owner completes stocktake and approves opening balances.
+- Do not invent stock quantities, silently assume zero stock, block non-inventory accounting workflows, or display an inaccurate available-to-sell quantity.
+- If a sale/purchase needs an item before stocktake, allow recording the commercial document and financial/party accounting according to permissions, but flag inventory fulfillment as pending/unverified. Do not create a false stock issue or cost of goods sold.
+- After the owner completes physical count and approves the opening inventory, enable live availability, reservations, stock deduction, cost of goods sold, reorder alerts and stock valuation prospectively. Keep the pre-activation documents and audit trail intact.
+- Provide a controlled cutover: count date/time, warehouse, item/unit/roll details, counted quantity, valuation method and cost, variance review, approval, immutable opening movement batch, reconciliation report and rollback/reversal procedure.
 
 ## Verified current baseline
 - GitHub repository: `abosalahcommerce/ABOSALAH`, default branch `main`.
-- Supabase project: `Abo salah` (`penhshvoonqdwrmjvgwl`), status ACTIVE_HEALTHY.
+- Supabase project: `Abo salah` (`penhshvoonqdwrmjvgwl`), status ACTIVE_HEALTHY at last inspection.
 - Existing public tables: profiles, invoices, invoice_items, products, stock_movements, invoice_attachments, audit_log, customers, suppliers, invoice_item_rolls, staff_members, staff_attendance, staff_payroll_entries.
-- Existing live data observed: 137 customers, 6 staff, 5 profiles. No invoice rows were returned in the table summary.
-- Existing web app already supports customer/supplier CRUD, invoice create/edit/archive, invoice PDF/print, invoice attachments, date-specific staff attendance, staff advances/withdrawals, and CSV invoice export.
-- Existing Android wrapper opens the web app; it is not a separate native ERP client.
+- Last inspected live data counts: 137 customers, 6 staff, 5 profiles. Counts can change; query live before migration.
+- Existing UI includes customer/supplier CRUD, invoice create/edit/archive, print/PDF, attachments, date-specific staff attendance and dated staff payroll/advance/daily-withdrawal entries, invoice CSV export.
+- Existing Android app is a wrapper for the web app; keep responsive layouts and keyboard-friendly mobile workflows.
+- Do not assume that a repository branch or proposal has been deployed to production.
 
-## Scope to complete
-1. Finance & treasury: chart of accounts, cashboxes, bank accounts, e-wallets, receipts/payments/transfers, received/issued post-dated cheques, expense categories, expenses and staff meals.
-2. Double-entry accounting: journal headers/lines, explicit balanced posting, audit trail, general ledger, trial balance, income statement and balance sheet.
-3. Party ledgers: customer and supplier opening balances, credit sales/purchases, allocations, receipts and payment aging.
-4. Staff: payroll settlement, advances, deductions, attendance wage accrual, meals and external staff costs, with dated historical entry support.
-5. Inventory: product catalog, locations/warehouses, stock counts, movements, roll/length tracking, purchase/sale/return posting, reorder alerts.
-6. Documents & exports: invoice print/PDF, period-based Excel workbooks with separate sheets, CSV/XLSX export, validated Excel import and backup/restore.
-7. Integrations: Google Drive backup, Calendar/Tasks reminders, Gmail statements and invoice delivery, optional Contacts sync, Canva branded invoice/report templates. Never store OAuth tokens or service secrets in browser code.
-8. Access & audit: role matrix, RLS review, soft delete/void/reversal instead of deleting posted accounting records, immutable audit history.
+## Functional scope to build
 
-## Safe delivery sequence
-- Phase 1: additive finance schema proposal and review (this branch).
-- Phase 2: implement finance screens and RPCs; connect every posted cash/bank/wallet/check movement to balanced journal entries exactly once using source-type/source-id idempotency.
-- Phase 3: party subledgers, credit balances, staff payroll settlement, expense/meal workflows.
-- Phase 4: inventory and invoice posting/reversal integration; verify stock movement idempotency.
-- Phase 5: import/export center, XLSX/PDF, Google and Gmail workflows, Canva templates.
-- Phase 6: automated tests, RLS/security checks, staging acceptance, then production rollout.
+### 1. Sales, purchasing, returns and parties
+- Customers and suppliers master data, create/edit/archive, search and duplicate checks.
+- Customer/supplier selectors must be searchable dropdowns displayed directly below the name field (not hidden by the mobile keyboard); allow adding a new customer/supplier from sale, purchase and return flows.
+- Sales, purchases, customer returns and supplier returns with invoice number, editable transaction date (including past dates), line items, units, quantities, unit price, discounts/tax if configured, notes, attachments and totals.
+- Support fabric rolls/tops: sequential roll numbering, length per roll, aggregate length and validation that roll lengths equal line quantity. Preserve quick-entry UX: add-roll control next to roll list and the add-item action below the line-item length fields.
+- Edit and void/archive invoices with audit trail and appropriate financial/inventory reversal rules. Never physically delete posted accounting events.
+- Print invoice and save/print PDF, with Arabic RTL layout and company identity.
+- Party account statements, opening balances, debit/credit movements, aging, due dates, allocations and reconciliation.
 
-## Critical controls
-- No live migration is applied by this proposal.
-- No existing customer, staff, profile, invoice, or stock data is deleted or rewritten.
-- Never auto-post an invoice or payment until the account mapping and approval workflow are agreed and tested.
-- Never treat a cheque as cash before clearing; keep due-date and bounced states.
-- Never record a staff meal both as a standalone expense and again as a payroll deduction.
-- Every posted journal must balance and each source event must create no more than one journal.
-- Reconcile opening balances before enabling financial statements.
-- Gmail/Google/Canva integrations require the user to complete OAuth/connection and approve outbound actions.
+### 2. Treasury and payment instruments
+- Separate cashboxes and cash transfers between them.
+- Bank accounts, bank deposits/withdrawals/transfers and reconciliation.
+- Electronic wallets and transfers between wallets/banks/cashboxes.
+- Receipts and payments linked to customer/supplier/staff/expense/invoice with payment method and date.
+- Cheques received and issued: cheque number, bank, drawer/payee, issue date, due date, amount, linked party and lifecycle (in hand, deposited, cleared, bounced, cancelled). A post-dated cheque is not cash until cleared.
+- Daily cash position, account balances, cashier closing, movement search and period filters.
+- Prevent double counting transfers: source and destination legs are one transfer event, not revenue/expense.
+
+### 3. Full accounting
+- Configurable chart of accounts and account groups.
+- Double-entry journal, journal lines, posting/reversal, general ledger, trial balance, income statement, balance sheet and cash flow.
+- Automatic accounting mappings for approved sales/purchases/returns, receipts/payments, payroll, expenses, bank/wallet fees and cleared cheques.
+- Each source event creates at most one journal entry using unique source_type/source_id idempotency. Posted entries are immutable; corrections use linked reversal and replacement.
+- Journal posting must balance; prevent posting to inactive/control accounts incorrectly.
+- Customer/supplier subledgers must reconcile to their control accounts.
+- Opening balances and financial statements remain provisional until the owner enters and reconciles opening balances.
+- No hard-coded assumed opening balances, account mappings or tax rates.
+
+### 4. Expenses, managers, workers and meals
+- Expense categories and daily expense entry with date, amount, payment source, vendor/payee, description, attachment and notes.
+- Distinguish operating, external, staff, management, meals and other expense scopes.
+- Record manager/administrator allowances, payments and advances separately from worker payroll.
+- Worker records, daily wage, attendance and absence by any selected historical date, daily withdrawals, advances, deductions, bonuses and payroll settlement.
+- Worker daily expenses/outlays paid on their behalf, with receipt/attachment and classification; distinguish employee advance from reimbursable expense.
+- Meal register by date, meal type, quantity, unit cost, total, staff/crew and expense link. Do not double-post meal cost through both expense and payroll.
+- Payroll period, attendance calculation, adjustments, payslip, approval and payment settlement. Keep editable history with audit log.
+
+### 5. Inventory — architecture now, physical stocktake later
+- Item catalogue with SKU/barcode, category, description, unit, supplier, cost, selling price and active state.
+- Warehouses/locations, stock movement ledger, transfers, adjustments, damaged/returned goods, reservations and stocktake.
+- Roll/length-specific tracking and unit conversions.
+- Purchases, sales and returns integrate with inventory using idempotent movements, only after inventory activation.
+- Inventory valuation method selected and documented before opening balances; weighted average/FIFO choice must not be guessed.
+- Pre-stocktake mode must visibly label quantities/valuation as uninitialized, suppress misleading available-stock figures and avoid COGS posting.
+- Stocktake import/template, duplicate/SKU validation, variance report, approvals and immutable opening batch.
+- Post-cutover reorder thresholds and low-stock alerts.
+
+### 6. Excel, PDF, backup and reports
+- Central data exchange center: export selected module or all modules, single XLSX workbook with separate worksheets or separate files.
+- Date-range filters, selected columns, totals, Arabic-friendly headers, CSV/XLSX and PDF where appropriate.
+- Templates for customers, suppliers, items, opening stock, attendance, payroll, expenses, cheques and transactions.
+- Import Excel with preview, column mapping, validation, duplicate detection, row-level errors and explicit confirmation before writing.
+- Full backup/restore plan, scheduled backup to Google Drive after authorization, backup history and restore verification.
+- Reports for sales/purchases/returns, gross margins only when inventory cost is reliable, party balances/aging, cash/bank/wallet, cheques due, expenses, staff attendance/payroll, journals, trial balance, P&L, balance sheet and inventory after stock activation.
+
+### 7. Google, Gmail, notifications and Canva
+- Google Drive: scheduled backup and document archive; no public exposure of private invoices.
+- Google Calendar: reminders for cheque due dates, customer/supplier dues, payroll and important tasks.
+- Google Tasks: follow-up tasks and operational reminders.
+- Gmail: send invoices/PDFs, statements, payment reminders and reports; support draft/preview and explicit owner approval before outbound sends.
+- Google Contacts: optional party contact sync with conflict handling; ERP remains source of truth.
+- Google Sheets: optional export/sync, not a second writable ledger.
+- Notifications: in-app alerts and authorized email/calendar reminders for due cheques, overdue balances, approvals, low stock after stock activation and backup failures.
+- Canva: branded invoice/report/marketing templates and business identity assets; design outputs must not alter accounting data.
+- OAuth integrations must use secure server-side/connector authorization; never put service-role keys, OAuth secrets or refresh tokens in browser code. Clearly show connected/disconnected/error state.
+
+### 8. Users, roles, audit and usability
+- Roles: owner/admin, accountant, warehouse operator and any additional manager role; granular permissions for view/create/edit/approve/post/export/manage users.
+- RLS policies must reflect actual roles and ownership, not merely require authenticated access.
+- Audit trail for create/edit/archive/approve/post/reverse/export/import and sensitive settings.
+- Soft delete/archive for operational master records; immutable posted accounting and stock ledgers.
+- Mobile-first Arabic RTL forms, stable date pickers allowing past dates, dropdowns below fields, large accessible controls and no dropdown obscured by keyboard.
+- Fast data entry: keep add controls close to the last relevant field and preserve roll numbering/length validation.
+- Responsive performance, search, pagination and helpful empty states.
+
+## Implementation sequence (stocktaking intentionally last)
+
+### Phase A — Foundation and safeguards
+- Inspect and document the live schema, current RLS, roles, triggers, RPCs and app workflows.
+- Add feature flags for inventory activation and opening-balance status.
+- Build migration/test environment and backup/restore verification.
+- Resolve critical security findings before exposing new finance tables.
+
+### Phase B — Core operations and documents
+- Complete customer/supplier workflows, invoices, returns, edits/voids, dated transactions, roll entry UX, attachments, PDF and audit.
+- Validate all mobile/web flows against existing records.
+
+### Phase C — Treasury and accounting
+- Build chart of accounts, cashboxes, banks, wallets, receipts, payments, transfers, cheques, expenses and journal workflows.
+- Implement idempotent accounting posting and reversals, statements, trial balance and financial statements.
+- Test reconciliation and period closing.
+
+### Phase D — Staff and management
+- Complete attendance, daily withdrawals, advances, reimbursements, daily worker expenses, manager payments, meals, payroll approval and settlement.
+- Connect approved payroll/expense transactions to treasury and journals once only.
+
+### Phase E — Reporting, Excel and integrations
+- Build XLSX workbook/export/import center, PDF reports, backups and restore verification.
+- Connect Drive, Calendar, Tasks, Gmail, Contacts/Sheets if authorized, notifications and Canva assets.
+- Test each integration independently and show its actual connection status.
+
+### Phase F — Inventory technical readiness (without physical count)
+- Complete catalogue/schema, warehouses, movement logic, roll/length model, inventory accounting mappings, import template and stocktake approval/cutover tools.
+- Test using synthetic/staging data only; do not enter assumed real stock.
+- Keep production inventory feature disabled and quantities uninitialized.
+
+### Phase G — Owner stocktake and activation (later, separate owner-approved stage)
+- Owner performs physical count and supplies catalogue/opening quantities/costs by warehouse and roll.
+- Import, validate duplicates and units, reconcile valuation and variances, review and approve.
+- Post opening inventory batch, enable inventory, then begin prospective stock reservations/deductions/COGS/reorder alerts.
+- Keep a clear cutoff date and report pre-cutover commercial transactions separately from post-cutover stock movements.
+
+## Non-negotiable acceptance tests
+1. Existing customer/staff/profile data survives migrations unchanged.
+2. Sales/purchase/return documents can be entered with a past date and edited/voided with audit.
+3. Party selector works on mobile and is not embedded in/covered by the keyboard.
+4. Roll lengths equal line quantity; roll numbers remain sequential after add/delete.
+5. PDF/print and Excel export produce correct Arabic labels and totals.
+6. Every receipt/payment/transfer/cheque/expense/payroll event is reflected exactly once in its ledger and journals.
+7. Every posted journal balances; reversals preserve history.
+8. Cash/bank/wallet transfers do not create income or expenses.
+9. Post-dated cheque is excluded from cash until cleared; bounced cheque reverses/updates its accounting treatment.
+10. Customer/supplier control accounts reconcile with subledgers.
+11. Payroll, daily withdrawals, worker outlays and meals do not double-count.
+12. Inventory remains visibly uninitialized and does not show fake zero/available quantities or post COGS before approved stocktake.
+13. Inventory activation requires owner approval and reconciled opening stock; opening batch is auditable and reversible.
+14. Unauthorized roles cannot access financial data; RLS tests cover read/write/update/delete.
+15. Gmail/Google/Canva show real connection status; no outbound email or external sync occurs without authorization.
+16. Backup can be restored and verified in a non-production environment before enabling scheduled production backups.
+
+## Safety and deployment rules
+- No production SQL deployment until schema/RLS/account mappings have been reviewed and tested in staging.
+- No destructive rewrite of existing data.
+- Do not merge a draft proposal as if it were a finished ERP implementation.
+- Do not claim a feature is live until UI, database, permissions, integration and acceptance test all pass.
+- Keep inventory feature flag disabled until the owner completes and approves stocktake.
