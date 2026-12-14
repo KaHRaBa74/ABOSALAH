@@ -14,7 +14,7 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
 public class MainActivity extends Activity {
-    private static final String HOME_URL = "https://kahraba74.github.io/ABOSALAH/";
+    private static final String HOME_URL = "https://abosalahcommerce.github.io/ABOSALAH/";
     private WebView webView;
     private ValueCallback<Uri[]> fileCallback;
     private static final int FILE_CHOOSER_REQUEST = 1001;
@@ -84,7 +84,7 @@ public class MainActivity extends Activity {
         String scheme = uri.getScheme();
         String host = uri.getHost();
         if (("https".equalsIgnoreCase(scheme) || "http".equalsIgnoreCase(scheme))
-                && "kahraba74.github.io".equalsIgnoreCase(host)) {
+                && "abosalahcommerce.github.io".equalsIgnoreCase(host)) {
             return false;
         }
         if ("https".equalsIgnoreCase(scheme) || "http".equalsIgnoreCase(scheme)
