@@ -26,8 +26,15 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Validate app JavaScript
+        shell: bash
+        run: |
+          node -e "const fs=require('fs');const h=fs.readFileSync('index.html','utf8');const m=[...h.matchAll(/<script>([\\s\\S]*?)<\\/script>/g)];if(!m.length)throw new Error('Inline app script not found');fs.writeFileSync('/tmp/abo-salah-app.js',m[m.length-1][1]);"
+          node --check /tmp/abo-salah-app.js
       - name: Configure Pages
         uses: actions/configure-pages@v5
+        with:
+          enablement: true
       - name: Upload site
         uses: actions/upload-pages-artifact@v3
         with:
