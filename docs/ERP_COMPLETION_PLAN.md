@@ -162,3 +162,43 @@ Before stocktake, the application must run in **Pre-stocktake mode**:
 - Do not merge a draft proposal as if it were a finished ERP implementation.
 - Do not claim a feature is live until UI, database, permissions, integration and acceptance test all pass.
 - Keep inventory feature flag disabled until the owner completes and approves stocktake.
+
+
+
+## Owner-provided initial product catalog reference (2026)
+
+The owner supplied two 2026 price-list images. Treat these as product-master and price-reference data only; they are NOT a stocktake and must not create stock quantities, opening balances, stock movements, reservations, or COGS.
+
+### Fabric catalog (prices in EGP; pricing unit not specified in source and must remain configurable/unconfirmed)
+
+| Item | Width | Ounces/weight | Shrinkage length | Shrinkage width | Reference price EGP |
+|---|---:|---:|---:|---:|---:|
+| أمريكي ثابت | 180 | 11.5 | 4 | 0 | 168 |
+| أمريكي ليكرا | 163 | 12.5 | 2 | 10 | 165 |
+| صيني T1 | 180 | 12.5 | 5 | 0 | 170 |
+| هندي ثابت | 190 | 11 | 2 | 0 | 168 |
+| هندي ليكرا | 190 | 11 | 0 | 3 | 160 |
+| هندي كازين | 170 | 7.5 | 2 | 0 | 135 |
+| ميلتون قطن - سفنجي | — | — | — | — | 335 |
+| ميلتون قطن فوطة | — | — | — | — | 310 |
+
+The source labels shrinkage as length/width. Preserve the two values separately; do not normalize units or reinterpret the measurements without owner confirmation. Fabric width and ounces are specifications, not stock quantities.
+
+### Zipper catalog (prices in EGP; pricing unit not specified in source)
+
+| Size | Reference price EGP |
+|---:|---:|
+| 8 | 3 |
+| 10 | 3.5 |
+| 12 | 4 |
+| 14 | 4.5 |
+| 16 | 4.75 |
+
+### Product model requirements
+
+- Support product families/categories (fabric, zipper, and future categories) and configurable attributes/specifications.
+- Fabric attributes: width, ounces/weight, length shrinkage, width shrinkage, fabric subtype/name.
+- Zipper attributes: size.
+- Keep purchase cost, sale price, and dated price lists distinct; store currency and pricing unit explicitly. The supplied price figures are reference prices only until their unit/basis and effective dates are confirmed.
+- Product master creation/import must not imply an on-hand quantity. Existing products.current_stock has a database default of 0; do not treat that default as a verified physical zero. Implement an explicit inventory initialization/verification state before any availability, deduction, reservation, or COGS calculation is enabled.
+- Do not insert fabricated product stock, opening balances, or stock movements from these images. Actual inventory quantities and valuation remain deferred to the owner's physical stocktake and approval.
