@@ -21,7 +21,7 @@ jobs:
           import re
           from pathlib import Path
           html = Path('index.html').read_text(encoding='utf-8')
-          scripts = [x.strip() for x in re.findall(r'<script(?:\\s[^>]*)?>(.*?)</script>', html, re.S) if x.strip()]
+          scripts = [x.strip() for x in re.findall(r'<script(?:\s[^>]*)?>(.*?)</script>', html, re.S) if x.strip()]
           if not scripts:
               raise SystemExit('No inline JavaScript found')
           Path('/tmp/abo-inline.js').write_text(scripts[-1], encoding='utf-8')
