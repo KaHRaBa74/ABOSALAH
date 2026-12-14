@@ -1,0 +1,29 @@
+name: Validate ABO SALAH Web App
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - '.github/workflows/validate-web.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - '.github/workflows/validate-web.yml'
+jobs:
+  javascript-syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check inline JavaScript syntax
+        run: |
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          html = Path('index.html').read_text(encoding='utf-8')
+          scripts = [x.strip() for x in re.findall(r'<script(?:\s[^>]*)?>(.*?)</script>', html, re.S) if x.strip()]
+          if not scripts:
+              raise SystemExit('No inline JavaScript found')
+          Path('/tmp/abo-inline.js').write_text(scripts[-1], encoding='utf-8')
+          PY
+          node --check /tmp/abo-inline.js
