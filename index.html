@@ -114,4 +114,5 @@ $('reviewModal').addEventListener('click',e=>{if(e.target===$('reviewModal')){$(
 $('loginForm').addEventListener('submit',async e=>{e.preventDefault();const b=$('loginBtn');b.disabled=true;b.textContent='جارٍ التحقق...';$('loginMessage').textContent='';try{const {data,error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;await enterApp(data.session)}catch(err){$('loginMessage').textContent=err.message;showLogin(err.message)}finally{b.disabled=false;b.textContent='دخول'}});
 $('logoutBtn').addEventListener('click',async()=>{await sb.auth.signOut();session=null;profile=null;$('password').value='';showLogin('تم تسجيل الخروج.')});
 $('invoiceNumber').value=makeInvoiceNumber();$('invoiceDate').value=new Date().toISOString().slice(0,10);sb.auth.getSession().then(({data})=>{if(data.session)enterApp(data.session).catch(e=>showLogin(e.message))});
-</script></body></html>
+</script><!-- worker and roll accounting validation checkpoint -->
+</body></html>
