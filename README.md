@@ -27,7 +27,7 @@
 1. افتح إعدادات المستودع في GitHub ثم Pages.
 2. من Build and deployment اختر **GitHub Actions** كمصدر النشر.
 3. بعد حفظ الإعداد، سيقوم Workflow باسم **Deploy ABO SALAH Web App** بنشر الموقع عند تحديث `index.html`.
-4. رابط الموقع: https://kahraba74.github.io/ABOSALAH/
+4. رابط الموقع: https://abosalahcommerce.github.io/ABOSALAH/
 
 ## إنشاء APK Android
 - Workflow باسم **Build ABO SALAH APK** يبني التطبيق تلقائيًا عند تغيير ملفات Android.
