@@ -202,3 +202,13 @@ The source labels shrinkage as length/width. Preserve the two values separately;
 - Keep purchase cost, sale price, and dated price lists distinct; store currency and pricing unit explicitly. The supplied price figures are reference prices only until their unit/basis and effective dates are confirmed.
 - Product master creation/import must not imply an on-hand quantity. Existing products.current_stock has a database default of 0; do not treat that default as a verified physical zero. Implement an explicit inventory initialization/verification state before any availability, deduction, reservation, or COGS calculation is enabled.
 - Do not insert fabricated product stock, opening balances, or stock movements from these images. Actual inventory quantities and valuation remain deferred to the owner's physical stocktake and approval.
+
+
+
+### Color and product-family requirements confirmed by owner
+
+- Add an optional color field beside the product name on every invoice line. The field must allow choosing a suggested color or typing a new color without a code deployment.
+- Seed suggested colors: أسود، شانيه، أبيض، أوف وايت، بني، برجندي، نبيتي، أحمر، بيج، روز، زيتى، زيتى غ، أخضر، بطيخى، فوشيا. Include كحلي as a suggested color for fabric variants based on the owner's example.
+- Fabric variants (including صيني T1, أمريكي, and هندي) must support multiple colors under the same base product. ميلتون supports the supplied color list. Add ريب as a fabric/product family with the same supplied colors as ميلتون.
+- Product names and colors remain separately stored; adding a new name or color must be possible from the workflow. Invoice line color is optional and must appear in invoice details and printed/PDF invoices.
+- Do not assume every color applies to every fabric; the owner can choose or enter the actual color per line.
