@@ -233,3 +233,55 @@ The unit assignments for the supplied catalog are:
 - ريب (all colors shared with ميلتون): kilogram (كيلو).
 - Zippers (all sizes): piece (قطعة).
 - Future product families may use kilogram, meter, piece, roll, or other configured units.
+
+
+## Owner-confirmed financial and operational rules (2026-12-15)
+
+### Invoice review and posting workflow
+- Warehouse operator creates and submits sales, purchase, and return invoices; submitted invoices remain pending review.
+- Either the accountant OR system administrator may review and approve/reject/return an invoice. One approver is sufficient; dual approval is not required.
+- Only an approved invoice posts to the customer/supplier subledger and accounting journals. Before approval it must not change party balances or financial statements.
+- Returned invoices go back to the creator with a reason and can be resubmitted.
+- Once approved, an invoice cannot be directly edited or deleted. Correct it through a documented cancellation/reversal or debit/credit note, preserving the original document and audit history.
+- Alerts are required for pending invoice reviews, cheque due dates, overdue customer/supplier balances, and monthly warehouse rent.
+
+### Roles and permissions
+- System administrator: full system configuration and access.
+- Accountant: all accounting, customer/supplier balances, treasury, cashbox, banks, wallets, cheques, expenses, payroll/worker financials, financial reports, invoice review and approval.
+- Warehouse operator: commercial invoices (sales, purchases, returns) and invoice-related operational work only; no cashbox, payment, cheque, bank/wallet, expense or accounting administration permissions.
+- Accountant or system administrator can approve an invoice independently. Warehouse users cannot approve their own invoices.
+- No mandatory approval workflow for ordinary expense/payment entry: authorized accountant/system administrator users can record it directly.
+- Audit log records actor, timestamp, action, document reference, and before/after values for edits, cancellations, approvals and financial transactions. Financial history must not be erased by hard deletion.
+- Do NOT implement daily accounting close/lock. Daily reports remain editable through authorized corrections and audit history.
+
+### Customer/supplier settlement and treasury
+- One cashbox only. Each bank account and each electronic wallet is represented as its own financial account.
+- Customers and suppliers may settle by cash, electronic wallet, bank transfer, post-dated cheque, credit/term settlement, or multiple partial payments.
+- A single invoice may receive multiple instalments on different dates and with different payment methods. The system calculates paid and remaining balances.
+- A payment-on-account may be recorded without invoice allocation; it reduces the party's balance/creates an available credit and can be allocated to invoices later.
+- Workers are paid in cash.
+- Internal transfers between cashbox, banks and wallets are transfers, not income or expense.
+- Cheques have an auditable lifecycle: received/issued, held or endorsed/transferred, due, cleared/paid, bounced, or cancelled. A post-dated cheque is not cash before clearance.
+- Received customer cheques may be handed over unchanged to a supplier either against an existing payable OR as an advance for future supplies, even if no payable exists at handover time. Track the original cheque number, bank, drawer, amount and due date, and its custody/endorsement chain. Do not record the cheque as cash received into the cashbox and then as a cash payment.
+- When a customer cheque is transferred to a supplier for future supplies, record its full amount as an advance/credit in our favour with that supplier. Supplier deliveries may arrive once or in multiple batches and are applied against the advance. The remaining supplier advance is visible in the supplier statement. Any returned cheque or cash/bank refund is recorded as a settlement against the advance; cheque bounce must trigger review/reversal of the related customer and supplier balances.
+- A supplier account is a single unified account (no separate branch accounts). Do not enforce customer/supplier credit limits.
+- Monthly rent is a recurring monthly obligation/reminder. Electricity is recorded as prepaid/consumption-based top-ups, not assumed as a fixed monthly bill.
+
+### Pricing and profitability
+- One default sale price per product, automatically suggested on invoice lines.
+- Warehouse operator may override the suggested price on an individual invoice line. The override changes only that invoice line, not the product's default price.
+- Preserve suggested/default price, actual invoice price, actor and timestamp for price overrides. Accountant/system administrator manage default product prices and review price variance reports.
+- Calculate margin/profit only when reliable purchase cost is available and inventory has been physically counted, reconciled and activated. Until then show profitability as unavailable/unverified, not as zero or an estimate.
+
+### Reporting
+- Detailed customer and supplier statements show every invoice, return, receipt/payment, cheque movement, advance, allocation and adjustment, with running balance after each transaction.
+- Financial position report shows total customer receivables, supplier payables, supplier advances, cheque exposure (received/issued/endorsed), and net position.
+- Debt aging report for both customers and suppliers: not yet due, 1–30, 31–60, 61–90, and over 90 days.
+- Daily activity report: sales, returns, purchases, collections, supplier payments, expenses, cashbox/bank/wallet movements and net daily movement. Allow arbitrary historical dates and date ranges.
+- No daily accounting lock/close process.
+
+### Expense handling
+- External/operating expenses include warehouse rent, electricity top-ups by consumption, goods transport, maintenance, utilities, meals and other configured categories.
+- Every expense records transaction date, amount, category, payment account, description, creator and optional receipt attachment.
+- Prevent double-counting staff meals or worker outlays between expense records and payroll deductions.
+
