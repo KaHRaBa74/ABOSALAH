@@ -197,17 +197,4 @@ begin
 end;
 $function$;
 
--- Ensure warehouse access cannot be inherited from old permissive policies.
-drop policy if exists "staff manage attendance" on public.staff_attendance;
-drop policy if exists "staff manage staff members" on public.staff_members;
-drop policy if exists "staff manage payroll entries" on public.staff_payroll_entries;
-drop policy if exists "Users can view profiles" on public.profiles;
-drop policy if exists "warehouse manages products" on public.products;
-drop policy if exists "staff update customers" on public.customers;
-drop policy if exists "staff delete customers" on public.customers;
-drop policy if exists "staff update suppliers" on public.suppliers;
-drop policy if exists "staff delete suppliers" on public.suppliers;
-drop policy if exists "staff read invoices" on public.invoices;
-drop policy if exists "staff reads invoice items" on public.invoice_items;
-
 commit;
