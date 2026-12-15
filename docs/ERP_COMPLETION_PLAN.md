@@ -222,3 +222,14 @@ The source labels shrinkage as length/width. Preserve the two values separately;
 - The product and invoice model must support additional units, including kilogram (كيلو), for future product families.
 - Unit of measure must be stored per product/SKU variant and preselected automatically on invoice lines, while remaining editable only where the user's permissions and product rules allow.
 - Never assume all future items use meters or pieces; keep the unit catalog extensible and preserve conversion factors only when explicitly configured.
+
+
+
+### Unit-of-measure correction confirmed by owner
+
+The unit assignments for the supplied catalog are:
+- Fabric sold by meter: أمريكي ثابت، أمريكي ليكرا، صيني T1، هندي ثابت، هندي ليكرا، هندي كازين.
+- ميلتون (all listed variants/colors): kilogram (كيلو).
+- ريب (all colors shared with ميلتون): kilogram (كيلو).
+- Zippers (all sizes): piece (قطعة).
+- Future product families may use kilogram, meter, piece, roll, or other configured units.
