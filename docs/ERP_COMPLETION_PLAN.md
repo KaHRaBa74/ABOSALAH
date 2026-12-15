@@ -212,3 +212,13 @@ The source labels shrinkage as length/width. Preserve the two values separately;
 - Fabric variants (including صيني T1, أمريكي, and هندي) must support multiple colors under the same base product. ميلتون supports the supplied color list. Add ريب as a fabric/product family with the same supplied colors as ميلتون.
 - Product names and colors remain separately stored; adding a new name or color must be possible from the workflow. Invoice line color is optional and must appear in invoice details and printed/PDF invoices.
 - Do not assume every color applies to every fabric; the owner can choose or enter the actual color per line.
+
+
+
+### Confirmed units of measure from owner
+
+- Fabric items in the supplied catalog: meter (متر).
+- Zippers: piece (قطعة).
+- The product and invoice model must support additional units, including kilogram (كيلو), for future product families.
+- Unit of measure must be stored per product/SKU variant and preselected automatically on invoice lines, while remaining editable only where the user's permissions and product rules allow.
+- Never assume all future items use meters or pieces; keep the unit catalog extensible and preserve conversion factors only when explicitly configured.
